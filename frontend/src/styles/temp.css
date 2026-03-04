@@ -1,0 +1,185 @@
+/* ═══════════════════════════════════════════════
+   BACKWARDS-COMPAT aliases (old QueryStudioPage, OverviewPage, etc.)
+   ═══════════════════════════════════════════════ */
+
+/* Glass card — used by QueryStudioPage */
+.glass-card {
+    background: rgba(13, 13, 30, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-card:hover {
+    border-color: rgba(16, 185, 129, 0.25);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+}
+
+.glass-card-static {
+    background: rgba(13, 13, 30, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+html.light .glass-card,
+html.light .glass-card-static {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(16, 185, 129, 0.12);
+}
+
+/* Gradient button alias */
+.btn-gradient {
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    color: #000;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 22px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.875rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.15s ease;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+}
+
+.btn-gradient:hover {
+    box-shadow: 0 0 32px rgba(16, 185, 129, 0.55);
+    transform: translateY(-1px);
+}
+
+.btn-gradient:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Input light-mode text fix */
+html.light .input,
+html.light textarea,
+html.light select,
+html.light .input-area {
+    color: #0a0a1a !important;
+    background: #f8f8ff;
+}
+
+/* JSON / Payload cell readability — highest priority */
+.data-table td {
+    color: #e8e8ff !important;
+    /* near-white for all cells */
+}
+
+.data-table td.payload-cell,
+.data-table td[data-type="json"] {
+    color: #86efac !important;
+    /* mint green for JSON */
+    font-family: var(--font-code);
+    font-size: 0.74rem;
+    white-space: normal;
+    word-break: break-all;
+    max-width: 400px;
+    line-height: 1.7;
+    letter-spacing: 0.01em;
+}
+
+/* Light mode table override */
+html.light .data-table td {
+    color: #0a0a1a !important;
+}
+
+html.light .data-table thead th {
+    background: #f0f2ff;
+    color: #4a4a70;
+}
+
+html.light .data-table tbody tr:nth-child(odd) td {
+    background: #f8f9ff;
+}
+
+html.light .data-table tbody tr:nth-child(even) td {
+    background: #ffffff;
+}
+
+html.light .data-table tbody tr:hover td {
+    background: #eef0ff !important;
+    color: #0a0a1a !important;
+}
+
+/* Input typing — ALWAYS white in dark */
+.input:not(:placeholder-shown),
+textarea:not(:placeholder-shown) {
+    color: #f0f0ff !important;
+}
+
+/* Specific override for QueryStudioPage textarea */
+textarea[class=""] {
+    color: #f0f0ff !important;
+    caret-color: #10b981;
+}
+
+/* ═══════════════════════════════════════════════
+   APP LAYOUT
+   ═══════════════════════════════════════════════ */
+.app-content {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.page-container {
+    flex: 1;
+    padding: 24px 28px;
+    overflow-y: auto;
+    max-height: calc(100vh - var(--topbar-height));
+}
+
+/* Top bar */
+.topbar {
+    height: var(--topbar-height);
+    background: #050508;
+    border-bottom: 1px solid #1e1e32;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+}
+
+/* ═══════════════════════════════════════════════
+   RECHARTS TOOLTIP OVERRIDE
+   ═══════════════════════════════════════════════ */
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+    background: #0d0d14 !important;
+    border: 1px solid #2e2e50 !important;
+    border-radius: 10px !important;
+    font-size: 0.76rem !important;
+    color: #f0f0ff !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8) !important;
+}
+
+.recharts-tooltip-item {
+    color: #f0f0ff !important;
+}
+
+/* ═══════════════════════════════════════════════
+   SPLINE IFRAME OVERLAY
+   ═══════════════════════════════════════════════ */
+.spline-bg-iframe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    z-index: -1;
+    pointer-events: auto;
+}
