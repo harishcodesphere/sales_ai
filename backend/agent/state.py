@@ -14,7 +14,7 @@ from typing import TypedDict, List, Optional
 class AgentState(TypedDict, total=False):
     """
     Complete state for the SAP AI Agent LangGraph workflow.
-    
+
     Fields are grouped by the node that primarily writes them.
     ``total=False`` means every key is optional so nodes only
     need to return the subset they change.
@@ -23,14 +23,14 @@ class AgentState(TypedDict, total=False):
     # ── Input (set once at invocation) ─────────────────────
     conversation_id: str
     user_message: str
-    history: List[dict]           # last N messages
+    history: List[dict]  # last N messages
 
     # ── Schema (cached across turns) ──────────────────────
-    schema_text: str              # DDL-style schema string
-    schema_cached_at: float       # epoch timestamp
+    schema_text: str  # DDL-style schema string
+    schema_cached_at: float  # epoch timestamp
 
     # ── Intent classification ─────────────────────────────
-    intent: str                   # sql_query | general_chat | …
+    intent: str  # sql_query | general_chat | …
     intent_confidence: float
     needs_sql: bool
     intent_reasoning: str
@@ -39,7 +39,7 @@ class AgentState(TypedDict, total=False):
     sql_query: str
     sql_explanation: str
     sql_confidence: float
-    suggested_viz: str            # bar | line | pie | …
+    suggested_viz: str  # bar | line | pie | …
     viz_x_axis: str
     viz_y_axis: str
     estimated_rows: str
@@ -62,7 +62,7 @@ class AgentState(TypedDict, total=False):
 
     # ── Error / repair loop ───────────────────────────────
     error_message: str
-    retry_count: int              # max 1 repair attempt
+    retry_count: int  # max 1 repair attempt
     original_error: str
 
     # ── General chat path ─────────────────────────────────
@@ -71,5 +71,5 @@ class AgentState(TypedDict, total=False):
     relevant_tables: List[str]
 
     # ── Audit / telemetry ─────────────────────────────────
-    steps: List[str]              # ordered list of nodes run
+    steps: List[str]  # ordered list of nodes run
     total_latency_ms: float

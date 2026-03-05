@@ -26,10 +26,13 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 
-def require_admin_or_dev(payload: Dict[str, Any] = Depends(require_auth)) -> Dict[str, Any]:
+def require_admin_or_dev(
+    payload: Dict[str, Any] = Depends(require_auth),
+) -> Dict[str, Any]:
     """Allow Admin or Dev roles."""
     if payload.get("role") not in ("Admin", "Dev"):
         from fastapi import status
+
         raise HTTPException(status_code=403, detail="Admin or Dev role required")
     return payload
 
@@ -38,18 +41,19 @@ def require_admin(payload: Dict[str, Any] = Depends(require_auth)) -> Dict[str, 
     """Allow Admin role only."""
     if payload.get("role") != "Admin":
         from fastapi import status
+
         raise HTTPException(status_code=403, detail="Admin role required")
     return payload
 
 
 # ── Active Sessions ───────────────────────────────────────
 
+
 @router.get("/active-sessions")
 async def get_active_sessions(_: Dict[str, Any] = Depends(require_admin_or_dev)):
     """Return all currently active login sessions."""
     pool = get_pool()
-    rows = await pool.fetch(
-        """
+    rows = await pool.fetch("""
         SELECT
             ld.id,
             ld.user_id,
@@ -64,12 +68,12 @@ async def get_active_sessions(_: Dict[str, Any] = Depends(require_admin_or_dev))
         FROM sap_sap."Login_Details" ld
         WHERE ld.status = 'active'
         ORDER BY ld.login_time DESC
-        """
-    )
+        """)
     return {"sessions": [dict(r) for r in rows], "count": len(rows)}
 
 
 # ── Login History ─────────────────────────────────────────
+
 
 @router.get("/login-history")
 async def get_login_history(
@@ -143,12 +147,12 @@ async def get_login_history(
 
 # ── User Management ───────────────────────────────────────
 
+
 @router.get("/users")
 async def list_users(_: Dict[str, Any] = Depends(require_admin_or_dev)):
     """List all users with their roles."""
     pool = get_pool()
-    rows = await pool.fetch(
-        """
+    rows = await pool.fetch("""
         SELECT
             u.id,
             u.first_name,
@@ -166,8 +170,7 @@ async def list_users(_: Dict[str, Any] = Depends(require_admin_or_dev)):
         LEFT JOIN sap_sap."User_Role_Map" urm ON urm.user_id = u.id
         LEFT JOIN sap_sap."Roles" r ON r.id = urm.role_id
         ORDER BY u.id
-        """
-    )
+        """)
     return {"users": [dict(r) for r in rows]}
 
 
@@ -181,7 +184,9 @@ class CreateUserRequest(BaseModel):
 
 
 @router.post("/users")
-async def create_user(req: CreateUserRequest, _: Dict[str, Any] = Depends(require_admin_or_dev)):
+async def create_user(
+    req: CreateUserRequest, _: Dict[str, Any] = Depends(require_admin_or_dev)
+):
     """Create a new user."""
     pool = get_pool()
 
@@ -190,7 +195,9 @@ async def create_user(req: CreateUserRequest, _: Dict[str, Any] = Depends(requir
         'SELECT id FROM sap_sap."Users" WHERE username = $1', req.username
     )
     if existing:
-        raise HTTPException(status_code=400, detail=f"Username '{req.username}' already exists")
+        raise HTTPException(
+            status_code=400, detail=f"Username '{req.username}' already exists"
+        )
 
     hashed = hash_password(req.password)
 
@@ -199,7 +206,11 @@ async def create_user(req: CreateUserRequest, _: Dict[str, Any] = Depends(requir
         INSERT INTO sap_sap."Users" (first_name, last_name, username, password, "isActive")
         VALUES ($1, $2, $3, $4, $5) RETURNING id
         """,
-        req.first_name, req.last_name, req.username, hashed, req.is_active,
+        req.first_name,
+        req.last_name,
+        req.username,
+        hashed,
+        req.is_active,
     )
 
     role_id = await pool.fetchval(
@@ -210,7 +221,8 @@ async def create_user(req: CreateUserRequest, _: Dict[str, Any] = Depends(requir
 
     await pool.execute(
         'INSERT INTO sap_sap."User_Role_Map" (user_id, role_id) VALUES ($1, $2)',
-        user_id, role_id,
+        user_id,
+        role_id,
     )
 
     return {"message": "User created", "user_id": user_id}
@@ -239,13 +251,13 @@ async def update_user(
 
     if req.first_name is not None:
         params.append(req.first_name)
-        sets.append(f'first_name = ${len(params)}')
+        sets.append(f"first_name = ${len(params)}")
     if req.last_name is not None:
         params.append(req.last_name)
-        sets.append(f'last_name = ${len(params)}')
+        sets.append(f"last_name = ${len(params)}")
     if req.password is not None:
         params.append(hash_password(req.password))
-        sets.append(f'password = ${len(params)}')
+        sets.append(f"password = ${len(params)}")
     if req.is_active is not None:
         params.append(req.is_active)
         sets.append(f'"isActive" = ${len(params)}')
@@ -268,7 +280,8 @@ async def update_user(
         )
         await pool.execute(
             'INSERT INTO sap_sap."User_Role_Map" (user_id, role_id) VALUES ($1, $2)',
-            user_id, role_id,
+            user_id,
+            role_id,
         )
 
     return {"message": "User updated"}
@@ -309,20 +322,27 @@ async def end_session(
 
 # ── Theme / Customization ─────────────────────────────────
 
+
 class ThemeUpdate(BaseModel):
     primary_color: str
     secondary_color: str
 
+
 @router.get("/theme")
 async def get_theme(_: Dict[str, Any] = Depends(require_admin_or_dev)):
     pool = get_pool()
-    row = await pool.fetchrow('SELECT primary_color, secondary_color FROM sap_sap."Themes" WHERE is_active = TRUE LIMIT 1')
+    row = await pool.fetchrow(
+        'SELECT primary_color, secondary_color FROM sap_sap."Themes" WHERE is_active = TRUE LIMIT 1'
+    )
     if not row:
         return {"primary_color": "#8b5cf6", "secondary_color": "#ec4899"}
     return dict(row)
 
+
 @router.post("/theme")
-async def save_theme(req: ThemeUpdate, _: Dict[str, Any] = Depends(require_admin_or_dev)):
+async def save_theme(
+    req: ThemeUpdate, _: Dict[str, Any] = Depends(require_admin_or_dev)
+):
     pool = get_pool()
     await pool.execute('UPDATE sap_sap."Themes" SET is_active = FALSE')
     await pool.execute(
@@ -330,12 +350,15 @@ async def save_theme(req: ThemeUpdate, _: Dict[str, Any] = Depends(require_admin
         INSERT INTO sap_sap."Themes" (name, primary_color, secondary_color, is_active)
         VALUES ($1, $2, $3, TRUE)
         """,
-        "Custom Theme", req.primary_color, req.secondary_color
+        "Custom Theme",
+        req.primary_color,
+        req.secondary_color,
     )
     return {"message": "Theme applied"}
 
 
 # ── Widget Builder ────────────────────────────────────────
+
 
 class WidgetCreate(BaseModel):
     name: str
@@ -343,29 +366,40 @@ class WidgetCreate(BaseModel):
     size: str
     config: Optional[Dict[str, Any]] = None
 
+
 @router.get("/widgets")
 async def list_widgets(_: Dict[str, Any] = Depends(require_admin_or_dev)):
     pool = get_pool()
     rows = await pool.fetch('SELECT * FROM sap_sap."Widgets" ORDER BY lmt DESC')
     return {"widgets": [dict(r) for r in rows]}
 
+
 @router.post("/widgets")
-async def create_widget(req: WidgetCreate, _: Dict[str, Any] = Depends(require_admin_or_dev)):
+async def create_widget(
+    req: WidgetCreate, _: Dict[str, Any] = Depends(require_admin_or_dev)
+):
     pool = get_pool()
     wid = await pool.fetchval(
         'INSERT INTO sap_sap."Widgets" (name, type, size, config) VALUES ($1, $2, $3, $4) RETURNING id',
-        req.name, req.type, req.size, json.dumps(req.config) if req.config else None
+        req.name,
+        req.type,
+        req.size,
+        json.dumps(req.config) if req.config else None,
     )
     return {"message": "Widget created", "id": wid}
 
+
 @router.delete("/widgets/{widget_id}")
-async def delete_widget(widget_id: int, _: Dict[str, Any] = Depends(require_admin_or_dev)):
+async def delete_widget(
+    widget_id: int, _: Dict[str, Any] = Depends(require_admin_or_dev)
+):
     pool = get_pool()
     await pool.execute('DELETE FROM sap_sap."Widgets" WHERE id = $1', widget_id)
     return {"message": "Widget deleted"}
 
 
 # ── System Health ─────────────────────────────────────────
+
 
 @router.get("/system-health")
 async def system_health(_: Dict[str, Any] = Depends(require_admin_or_dev)):
@@ -374,23 +408,25 @@ async def system_health(_: Dict[str, Any] = Depends(require_admin_or_dev)):
     try:
         # DB connections
         conn_count = await pool.fetchval("SELECT count(*) FROM pg_stat_activity")
-        cache_hit = await pool.fetchrow(
-            """
+        cache_hit = await pool.fetchrow("""
             SELECT
                 round(blks_hit * 100.0 / NULLIF(blks_hit + blks_read, 0), 1) AS cache_hit_ratio,
                 blks_hit,
                 blks_read
             FROM pg_stat_database
             WHERE datname = current_database()
-            """
-        )
+            """)
         db_size = await pool.fetchval(
             "SELECT pg_size_pretty(pg_database_size(current_database()))"
         )
         return {
             "db_status": "healthy",
             "active_connections": int(conn_count or 0),
-            "cache_hit_ratio": float(cache_hit["cache_hit_ratio"]) if cache_hit and cache_hit["cache_hit_ratio"] else 0,
+            "cache_hit_ratio": (
+                float(cache_hit["cache_hit_ratio"])
+                if cache_hit and cache_hit["cache_hit_ratio"]
+                else 0
+            ),
             "database_size": db_size or "N/A",
             "error": None,
         }

@@ -1,18 +1,20 @@
 import asyncio, asyncpg, os
 from dotenv import load_dotenv
+
 load_dotenv()
+
 
 async def run():
     try:
         conn = await asyncpg.connect(
-            host=os.getenv('DB_HOST', '4.240.80.20'),
-            user=os.getenv('DB_USER', 'postgres_admin'),
-            password=os.getenv('DB_PASSWORD', ''),
-            database=os.getenv('DB_NAME', 'stagging_db'),
-            port=5432
+            host=os.getenv("DB_HOST", "4.240.80.20"),
+            user=os.getenv("DB_USER", "postgres_admin"),
+            password=os.getenv("DB_PASSWORD", ""),
+            database=os.getenv("DB_NAME", "stagging_db"),
+            port=5432,
         )
         print("Connected")
-        
+
         # Create Tables
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS sap_sap."Themes" (
@@ -36,10 +38,11 @@ async def run():
             )
         """)
         print("Tables created successfully")
-        
+
         await conn.close()
     except Exception as e:
         print("Error:", e)
+
 
 if __name__ == "__main__":
     asyncio.run(run())

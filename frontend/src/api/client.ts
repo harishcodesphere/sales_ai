@@ -118,4 +118,49 @@ export async function fetchHealth(): Promise<HealthResponse> {
     return data;
 }
 
+// ── Home Intent (Nova Home Screen) ───────────────
+
+export interface HomeIntentResponse {
+    conversation_id: string;
+    action: string;
+    target_page?: string;
+    query_intent?: string;
+    response_text: string;
+    confidence: number;
+    follow_ups: string[];
+    execution_ms: number;
+    sql_query?: string;
+    sql_explanation?: string;
+    sql_rows?: Record<string, unknown>[];
+    sql_columns?: string[];
+    sql_row_count: number;
+    sql_execution_ms: number;
+    headline?: string;
+    full_answer?: string;
+    key_insights: string[];
+    follow_up_questions: string[];
+    suggested_viz?: string;
+    viz_x_axis?: string;
+    viz_y_axis?: string;
+    viz_title?: string;
+    viz_subtitle?: string;
+    chat_response?: string;
+    error_message?: string;
+}
+
+export async function sendHomeIntent(
+    message: string,
+    userRole: string,
+    conversationId?: string,
+    history?: Record<string, unknown>[]
+): Promise<HomeIntentResponse> {
+    const { data } = await api.post<HomeIntentResponse>("/api/home/intent", {
+        message,
+        user_role: userRole,
+        conversation_id: conversationId,
+        history: history ?? [],
+    });
+    return data;
+}
+
 export default api;

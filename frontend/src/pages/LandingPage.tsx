@@ -36,26 +36,42 @@ export default function LandingPage() {
     return (
         <div style={{
             minHeight: "100vh",
-            background: "#050508",
+            background: "#dcdcdc",
             fontFamily: "'Inter', system-ui, sans-serif",
-            color: "#f0f0ff",
+            color: "#050508"
         }}>
+
+            <style>
+                {`
+                @keyframes ticker-scroll {
+                    0% { transform: translateX(0); }
+                    100% { transform: translateX(-50%); }
+                }
+                @keyframes float-up {
+                    0% { transform: translateY(30px); opacity: 0; }
+                    100% { transform: translateY(0); opacity: 1; }
+                }
+                @keyframes pulse-glow {
+                    0%, 100% { box-shadow: 0 0 20px rgba(0,131,201,0.1); }
+                    50% { box-shadow: 0 0 40px rgba(0,131,201,0.3); }
+                }
+                `}
+            </style>
+
             {/* ── HEADER ── */}
             <header style={{
                 position: "fixed",
                 top: 0, left: 0, right: 0,
-                zIndex: 100,
-                height: 62,
+                zIndex: 102,
+                height: 90,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "0 48px",
-                background: "rgba(5,5,8,0.7)",
-                backdropFilter: "blur(20px)",
-                borderBottom: "1px solid rgba(255,255,255,0.06)",
+                background: "transparent",
             }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <img src="/taochi.svg" alt="TAI Logo" style={{ height: "48px", objectFit: "contain" }} />
+                    <img src="/taochi.svg" alt="TAI Logo" style={{ height: "80px", objectFit: "contain" }} />
                 </div>
                 <div style={{ display: "flex", gap: 12 }}>
                     <button
@@ -104,49 +120,43 @@ export default function LandingPage() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "flex-start",
+                background: "#dcdcdc",
             }}>
-                {/* Spline nexbot — full canvas, pointer-events:all so cursor moves the robot */}
-                <div style={{ position: "absolute", inset: 0, zIndex: 0, pointerEvents: "auto" }}>
+                {/* Spline 3D Robot — full viewport, receives pointer events for mouse tracking */}
+                <div style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    zIndex: 0,
+                    pointerEvents: "auto",
+                    overflow: "hidden",
+                    transform: "translateX(15%)"
+                }}>
                     <iframe
                         src="https://my.spline.design/nexbotrobotcharacterconcept-RNxHOh9whKpp6f7DAZ80wkdH/"
                         frameBorder="0"
-                        style={{ width: "100%", height: "100%", border: "none", display: "block" }}
+                        style={{
+                            width: "100%",
+                            height: "100%",
+                            border: "none",
+                            display: "block"
+                        }}
                         title="TAI Sales_AI 3D Robot"
                         allow="autoplay"
                     />
-
-                    {/* Cover for 'Built with Spline' watermark — styled like the user's provided box */}
+                    {/* Mask to hide Spline watermark */}
                     <div style={{
                         position: "absolute",
-                        bottom: 12,
-                        right: 12,
-                        width: "140px",
-                        height: "40px",
-                        background: "#e5e7eb", // Light gray like the provided image
-                        borderRadius: "6px",
-                        border: "1px solid #9ca3af",
-                        zIndex: 20,
-                        pointerEvents: "none",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: "0.7rem",
-                        color: "#4b5563",
-                        fontWeight: 600,
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.5)"
-                    }}>
-                        PRO VERSION
-                    </div>
+                        bottom: 0,
+                        right: 0,
+                        width: "280px",
+                        height: "80px",
+                        background: "#dcdcdc",
+                        zIndex: 10
+                    }} />
                 </div>
-
-                {/* Gradient overlay to make text readable */}
-                <div style={{
-                    position: "absolute",
-                    inset: 0,
-                    background: "linear-gradient(105deg, rgba(5,5,8,0.88) 0%, rgba(5,5,8,0.55) 40%, transparent 70%)",
-                    zIndex: 1,
-                    pointerEvents: "none",
-                }} />
 
                 {/* Hero text — left aligned */}
                 <div style={{
@@ -186,6 +196,7 @@ export default function LandingPage() {
                         lineHeight: 1.05,
                         marginBottom: 20,
                         letterSpacing: "-0.03em",
+                        color: "#050508",
                     }}>
                         Intelligent SAP
                         <br />
@@ -200,7 +211,7 @@ export default function LandingPage() {
 
                     <p style={{
                         fontSize: "1.1rem",
-                        color: "rgba(240,240,255,0.7)",
+                        color: "rgba(0,0,0,0.7)",
                         lineHeight: 1.75,
                         marginBottom: 36,
                         maxWidth: 480,
@@ -215,7 +226,7 @@ export default function LandingPage() {
                             style={{
                                 background: "#0083C9", border: "none",
                                 borderRadius: 10, padding: "14px 32px",
-                                color: "#000", fontWeight: 700, fontSize: "1rem",
+                                color: "#fff", fontWeight: 700, fontSize: "1rem",
                                 cursor: "pointer", fontFamily: "'Inter', sans-serif",
                                 boxShadow: "0 0 30px rgba(0,131,201,0.5)",
                                 transition: "all 0.2s ease",
@@ -235,11 +246,11 @@ export default function LandingPage() {
                         <button
                             onClick={() => { const el = document.getElementById("features"); el?.scrollIntoView({ behavior: "smooth" }); }}
                             style={{
-                                background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.15)",
+                                background: "rgba(0,0,0,0.05)", border: "1px solid rgba(0,0,0,0.1)",
                                 borderRadius: 10, padding: "14px 28px",
-                                color: "#f0f0ff", fontWeight: 600, fontSize: "1rem",
+                                color: "#050508", fontWeight: 600, fontSize: "1rem",
                                 cursor: "pointer", fontFamily: "'Inter', sans-serif",
-                                backdropFilter: "blur(10px)",
+                                backdropFilter: "none",
                                 transition: "all 0.2s ease",
                             }}
                             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(0,131,201,0.4)"; }}
@@ -279,27 +290,66 @@ export default function LandingPage() {
 
             {/* ── STATS BAR ── */}
             <section style={{
-                background: "#0d0d14",
-                borderTop: "1px solid rgba(0,131,201,0.1)",
-                borderBottom: "1px solid rgba(0,131,201,0.1)",
-                padding: "32px 48px",
+                position: "relative",
+                background: "#dcdcdc", // Match theme
+                padding: "60px 48px",
+                overflow: "hidden",
             }}>
                 <div style={{
-                    maxWidth: 900, margin: "0 auto",
-                    display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 20,
+                    position: "absolute", top: 0, left: 0, right: 0, height: "1px",
+                    background: "linear-gradient(90deg, transparent, rgba(0,131,201,0.5), transparent)",
+                }} />
+                <div style={{
+                    position: "absolute", bottom: 0, left: 0, right: 0, height: "1px",
+                    background: "linear-gradient(90deg, transparent, rgba(0,131,201,0.5), transparent)",
+                }} />
+
+                <div style={{
+                    maxWidth: 1000, margin: "0 auto",
+                    display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 30,
+                    position: "relative", zIndex: 10,
                 }}>
-                    {stats.map(s => (
-                        <div key={s.label} style={{ textAlign: "center" }}>
+                    {stats.map((s, index) => (
+                        <div key={s.label} style={{
+                            textAlign: "center",
+                            background: "rgba(255, 255, 255, 0.5)",
+                            border: "1px solid rgba(0,0,0,0.05)",
+                            borderRadius: "16px",
+                            padding: "32px 20px",
+                            backdropFilter: "none",
+                            transition: "all 0.3s ease",
+                            animation: `float-up 0.6s ease-out ${index * 0.15}s both`,
+                            cursor: "default",
+                        }}
+                            onMouseEnter={e => {
+                                const el = e.currentTarget as HTMLDivElement;
+                                el.style.transform = "translateY(-8px)";
+                                el.style.background = "rgba(0,131,201,0.05)";
+                                el.style.borderColor = "rgba(0,131,201,0.3)";
+                                el.style.boxShadow = "0 10px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0,131,201,0.15)";
+                            }}
+                            onMouseLeave={e => {
+                                const el = e.currentTarget as HTMLDivElement;
+                                el.style.transform = "translateY(0)";
+                                el.style.background = "rgba(255, 255, 255, 0.02)";
+                                el.style.borderColor = "rgba(255, 255, 255, 0.05)";
+                                el.style.boxShadow = "none";
+                            }}>
                             <div style={{
                                 fontFamily: "'Space Grotesk', sans-serif",
-                                fontSize: "2.2rem", fontWeight: 800,
-                                background: "linear-gradient(135deg, #0083C9, #06b6d4)",
+                                fontSize: "2.8rem", fontWeight: 800,
+                                background: "linear-gradient(135deg, #00B4FF, #005080)",
                                 WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-                                marginBottom: 4,
+                                marginBottom: 12,
+                                textShadow: "0 4px 20px rgba(0,131,201,0.3)"
                             }}>
                                 {s.value}
                             </div>
-                            <div style={{ fontSize: "0.78rem", color: "rgba(240,240,255,0.4)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                            <div style={{
+                                fontSize: "0.85rem", color: "rgba(0,0,0,0.6)",
+                                fontWeight: 600, textTransform: "uppercase",
+                                letterSpacing: "0.1em"
+                            }}>
                                 {s.label}
                             </div>
                         </div>
@@ -320,10 +370,11 @@ export default function LandingPage() {
                         fontFamily: "'Space Grotesk', sans-serif",
                         fontSize: "2.4rem", fontWeight: 800, letterSpacing: "-0.02em",
                         marginBottom: 14, lineHeight: 1.1,
+                        color: "#050508"
                     }}>
                         Everything for SAP intelligence
                     </h2>
-                    <p style={{ color: "rgba(240,240,255,0.5)", fontSize: "1rem", maxWidth: 520, margin: "0 auto" }}>
+                    <p style={{ color: "rgba(0,0,0,0.6)", fontSize: "1rem", maxWidth: 520, margin: "0 auto" }}>
                         Built for enterprise analytics teams who need power and speed
                     </p>
                 </div>
@@ -333,45 +384,69 @@ export default function LandingPage() {
                     gridTemplateColumns: "repeat(auto-fit, minmax(308px, 1fr))",
                     gap: 18,
                 }}>
-                    {features.map((f) => (
+                    {features.map((f, index) => (
                         <div
                             key={f.title}
                             style={{
-                                background: "#0d0d14",
-                                border: "1px solid #1e1e32",
+                                background: "rgba(255, 255, 255, 0.5)",
+                                border: "1px solid rgba(0, 0, 0, 0.05)",
                                 borderRadius: 16,
-                                padding: "28px 24px",
+                                padding: "36px 28px",
                                 position: "relative",
                                 overflow: "hidden",
-                                transition: "all 0.25s ease",
+                                transition: "all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
                                 cursor: "default",
+                                animation: `float-up 0.8s ease-out ${index * 0.1}s both`,
+                                backdropFilter: "none",
                             }}
                             onMouseEnter={e => {
                                 const el = e.currentTarget as HTMLDivElement;
-                                el.style.borderColor = "rgba(0,131,201,0.4)";
-                                el.style.transform = "translateY(-4px)";
-                                el.style.boxShadow = "0 12px 40px rgba(0,0,0,0.5), 0 0 40px rgba(0,131,201,0.08)";
+                                el.style.borderColor = "rgba(0,131,201,0.5)";
+                                el.style.transform = "translateY(-10px) scale(1.02)";
+                                el.style.background = "rgba(255, 255, 255, 0.8)";
+                                el.style.boxShadow = "0 20px 40px rgba(0,0,0,0.1), 0 0 40px rgba(0,131,201,0.15)";
+                                const icon = el.querySelector('.feat-icon') as HTMLElement;
+                                if (icon) icon.style.transform = "scale(1.1) rotate(5deg)";
                             }}
                             onMouseLeave={e => {
                                 const el = e.currentTarget as HTMLDivElement;
-                                el.style.borderColor = "#1e1e32";
-                                el.style.transform = "translateY(0)";
+                                el.style.borderColor = "rgba(0, 0, 0, 0.05)";
+                                el.style.transform = "translateY(0) scale(1)";
+                                el.style.background = "rgba(255, 255, 255, 0.5)";
                                 el.style.boxShadow = "none";
+                                const icon = el.querySelector('.feat-icon') as HTMLElement;
+                                if (icon) icon.style.transform = "scale(1) rotate(0deg)";
                             }}
                         >
-                            {/* Top neon line */}
+                            {/* Animated glowing blob on hover */}
                             <div style={{
-                                position: "absolute", top: 0, left: "20%", right: "20%", height: 1,
-                                background: "linear-gradient(90deg, transparent, rgba(0,131,201,0.4), transparent)",
+                                position: "absolute", top: "-50px", right: "-50px", width: "100px", height: "100px",
+                                background: "radial-gradient(circle, rgba(0,131,201,0.4) 0%, transparent 70%)",
+                                borderRadius: "50%", opacity: 0.5, filter: "none",
+                                pointerEvents: "none"
                             }} />
-                            <div style={{ fontSize: "2rem", marginBottom: 16 }}>{f.icon}</div>
+
+                            {/* Top animated line */}
+                            <div style={{
+                                position: "absolute", top: 0, left: 0, right: 0, height: 2,
+                                background: "linear-gradient(90deg, transparent, #0083C9, transparent)",
+                                opacity: 0.6,
+                            }} />
+
+                            <div className="feat-icon" style={{
+                                fontSize: "2.4rem", marginBottom: 20, transition: "transform 0.3s ease",
+                                display: "inline-block"
+                            }}>
+                                {f.icon}
+                            </div>
                             <h3 style={{
                                 fontFamily: "'Space Grotesk', sans-serif",
-                                fontSize: "1rem", fontWeight: 700, marginBottom: 8,
+                                fontSize: "1.1rem", fontWeight: 700, marginBottom: 12,
+                                color: "#050508",
                             }}>
                                 {f.title}
                             </h3>
-                            <p style={{ fontSize: "0.84rem", color: "rgba(240,240,255,0.45)", lineHeight: 1.65 }}>
+                            <p style={{ fontSize: "0.9rem", color: "rgba(0,0,0,0.6)", lineHeight: 1.7 }}>
                                 {f.desc}
                             </p>
                         </div>
@@ -381,18 +456,19 @@ export default function LandingPage() {
 
             {/* ── CTA ── */}
             <section style={{
-                borderTop: "1px solid #1e1e32",
-                background: "#0d0d14",
+                borderTop: "1px solid rgba(0,0,0,0.05)",
+                background: "#dcdcdc",
                 padding: "80px 48px",
                 textAlign: "center",
             }}>
                 <h2 style={{
                     fontFamily: "'Space Grotesk', sans-serif",
                     fontSize: "2.2rem", fontWeight: 800, marginBottom: 16, letterSpacing: "-0.02em",
+                    color: "#1a1a1a"
                 }}>
                     Ready to transform your SAP analytics?
                 </h2>
-                <p style={{ color: "rgba(240,240,255,0.45)", marginBottom: 36, fontSize: "1rem" }}>
+                <p style={{ color: "rgba(0,0,0,0.5)", marginBottom: 36, fontSize: "1rem" }}>
                     Sign in and start querying your data in natural language
                 </p>
                 <button
@@ -415,17 +491,17 @@ export default function LandingPage() {
             {/* ── FOOTER ── */}
             <footer style={{
                 padding: "24px 48px",
-                borderTop: "1px solid #1e1e32",
+                borderTop: "1px solid rgba(0,0,0,0.05)",
                 display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12,
             }}>
-                <div style={{ fontSize: "0.82rem", color: "rgba(240,240,255,0.3)" }}>
+                <div style={{ fontSize: "0.82rem", color: "rgba(0,0,0,0.4)" }}>
                     <strong style={{ color: "#0083C9", fontFamily: "'Space Grotesk', sans-serif" }}>TAI's Sales_AI</strong>
                     {" "}— Enterprise SAP Intelligence Platform
                 </div>
-                <div style={{ fontSize: "0.75rem", color: "rgba(240,240,255,0.2)" }}>
+                <div style={{ fontSize: "0.75rem", color: "rgba(0,0,0,0.3)" }}>
                     © 2024 TAI • PydanticAI + LangGraph + FastAPI
                 </div>
             </footer>
-        </div>
+        </div >
     );
 }

@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════ */
 
 import { useState } from "react";
-import { Settings2, Eye, Shield, Layout, Save } from "lucide-react";
+import { Shield, Layout, Save } from "lucide-react";
 
 export default function DashboardConfigPage() {
     const [config, setConfig] = useState({

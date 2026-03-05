@@ -5,9 +5,10 @@
 
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Sun, Moon, Bell, ChevronDown, LogOut, User } from "lucide-react";
+import { Sun, Moon, Bell, ChevronDown, LogOut, User, Globe as GlobeIcon } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
+import { useTranslation } from "react-i18next";
 
 const PAGE_TITLES: Record<string, string> = {
     "/user/dashboard": "Dashboard Overview",
@@ -68,9 +69,30 @@ export default function AppTopBar() {
     const { theme, toggleTheme } = useTheme();
     const navigate = useNavigate();
     const location = useLocation();
+    const { t } = useTranslation();
     const [showNotif, setShowNotif] = useState(false);
     const [showUser, setShowUser] = useState(false);
+    const [showLang, setShowLang] = useState(false);
     const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS);
+
+    // Language Preference
+    const [language, setLanguage] = useState(() => localStorage.getItem("tai_language") || "en-US");
+
+    const LANGUAGES = [
+        { code: "en-US", name: "English" },
+        { code: "ta-IN", name: "Tamil" },
+        { code: "de-DE", name: "German" },
+        { code: "hi-IN", name: "Hindi" },
+        { code: "ja-JP", name: "Japanese" }
+    ];
+
+    const handleSelectLanguage = (code: string) => {
+        setLanguage(code);
+        localStorage.setItem("tai_language", code);
+        setShowLang(false);
+        // Dispatch event so other components (like QueryStudio) can react instantly
+        window.dispatchEvent(new Event("tai_language_changed"));
+    };
 
     const pageTitle = PAGE_TITLES[location.pathname] || "Dashboard";
     const unreadCount = notifications.filter(n => !n.read).length;
@@ -82,6 +104,12 @@ export default function AppTopBar() {
         setShowUser(false);
         await logout();
         navigate("/");
+    };
+
+    const closeAllDropdowns = () => {
+        setShowUser(false);
+        setShowNotif(false);
+        setShowLang(false);
     };
 
     const notifIcon = { success: "✅", warning: "⚠️", error: "❌", info: "ℹ️" };
@@ -113,12 +141,62 @@ export default function AppTopBar() {
                         color: "var(--text-primary)",
                     }}
                 >
-                    {pageTitle}
+                    {t(pageTitle)}
                 </h1>
             </div>
 
             {/* Right: actions */}
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                {/* Language selector */}
+                <div style={{ position: "relative" }}>
+                    <button
+                        className="btn-ghost"
+                        onClick={() => { setShowLang(!showLang); setShowNotif(false); setShowUser(false); }}
+                        title="Change Language"
+                        style={{ padding: "7px 10px", display: "flex", alignItems: "center", gap: 6 }}
+                    >
+                        <GlobeIcon size={16} />
+                        <span style={{ fontSize: "0.8rem", fontWeight: 600 }}>
+                            {LANGUAGES.find(l => l.code === language)?.name.substring(0, 2).toUpperCase()}
+                        </span>
+                        <ChevronDown size={12} />
+                    </button>
+
+                    {showLang && (
+                        <div
+                            style={{
+                                position: "absolute",
+                                right: 0,
+                                top: "calc(100% + 8px)",
+                                width: 140,
+                                background: "var(--bg-secondary)",
+                                border: "1px solid var(--border-active)",
+                                borderRadius: "var(--radius-lg)",
+                                boxShadow: "var(--shadow-lg)",
+                                overflow: "hidden",
+                                zIndex: 100,
+                            }}
+                            className="animate-fade-in"
+                        >
+                            <div style={{ padding: "6px" }}>
+                                {LANGUAGES.map(lang => (
+                                    <button
+                                        key={lang.code}
+                                        className="nav-item"
+                                        style={{ width: "100%", justifyContent: "space-between" }}
+                                        onClick={() => handleSelectLanguage(lang.code)}
+                                    >
+                                        <span style={{ fontSize: "0.85rem", opacity: language === lang.code ? 1 : 0.7, fontWeight: language === lang.code ? 700 : 500 }}>
+                                            {lang.name}
+                                        </span>
+                                        {language === lang.code && <span style={{ color: "var(--accent-blue)" }}>✓</span>}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+
                 {/* Theme toggle */}
                 <button
                     className="btn-ghost"
@@ -133,7 +211,7 @@ export default function AppTopBar() {
                 <div style={{ position: "relative" }}>
                     <button
                         className="btn-ghost"
-                        onClick={() => { setShowNotif(!showNotif); setShowUser(false); }}
+                        onClick={() => { setShowNotif(!showNotif); setShowUser(false); setShowLang(false); }}
                         style={{ padding: "7px 10px", position: "relative" }}
                     >
                         <Bell size={16} />
@@ -186,10 +264,10 @@ export default function AppTopBar() {
                                 }}
                             >
                                 <span style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--text-primary)" }}>
-                                    Notifications
+                                    {t("Notifications")}
                                 </span>
                                 <button className="btn-ghost" onClick={markAllRead} style={{ fontSize: "0.75rem" }}>
-                                    Mark all read
+                                    {t("Mark all read")}
                                 </button>
                             </div>
                             <div style={{ maxHeight: 300, overflowY: "auto" }}>
@@ -235,7 +313,7 @@ export default function AppTopBar() {
                 <div style={{ position: "relative" }}>
                     <button
                         className="btn-ghost"
-                        onClick={() => { setShowUser(!showUser); setShowNotif(false); }}
+                        onClick={() => { setShowUser(!showUser); setShowNotif(false); setShowLang(false); }}
                         style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px" }}
                     >
                         <div
@@ -299,14 +377,14 @@ export default function AppTopBar() {
                                     onClick={() => { setShowUser(false); }}
                                     style={{ width: "100%" }}
                                 >
-                                    <User size={15} /> Profile
+                                    <User size={15} /> {t("Profile")}
                                 </button>
                                 <button
                                     className="nav-item"
                                     onClick={handleLogout}
                                     style={{ width: "100%", color: "var(--accent-red)" }}
                                 >
-                                    <LogOut size={15} /> Sign Out
+                                    <LogOut size={15} /> {t("Sign Out")}
                                 </button>
                             </div>
                         </div>
@@ -315,10 +393,10 @@ export default function AppTopBar() {
             </div>
 
             {/* Click-away overlay */}
-            {(showNotif || showUser) && (
+            {(showNotif || showUser || showLang) && (
                 <div
                     style={{ position: "fixed", inset: 0, zIndex: 99 }}
-                    onClick={() => { setShowNotif(false); setShowUser(false); }}
+                    onClick={closeAllDropdowns}
                 />
             )}
         </header>

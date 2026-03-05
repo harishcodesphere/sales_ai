@@ -60,6 +60,7 @@ def set_db_functions(get_schema_fn, execute_query_fn):
 # NODE: load_schema
 # ═══════════════════════════════════════════════════════════
 
+
 async def node_load_schema(state: AgentState) -> Dict[str, Any]:
     """
     Fetch schema DDL from information_schema via asyncpg.
@@ -85,12 +86,11 @@ async def node_load_schema(state: AgentState) -> Dict[str, Any]:
 # NODE: classify_intent
 # ═══════════════════════════════════════════════════════════
 
+
 async def node_classify_intent(state: AgentState) -> Dict[str, Any]:
     """Use PydanticAI intent_agent to classify the user message."""
     with logfire.span("node.classify_intent"):
-        history_tail = json.dumps(
-            (state.get("history") or [])[-4:], default=str
-        )
+        history_tail = json.dumps((state.get("history") or [])[-4:], default=str)
         prompt = (
             f"User message: {state['user_message']}\n\n"
             f"Recent history:\n{history_tail}"
@@ -116,12 +116,11 @@ async def node_classify_intent(state: AgentState) -> Dict[str, Any]:
 # NODE: generate_sql
 # ═══════════════════════════════════════════════════════════
 
+
 async def node_generate_sql(state: AgentState) -> Dict[str, Any]:
     """Use PydanticAI sql_agent to produce a validated SELECT query."""
     with logfire.span("node.generate_sql"):
-        history_tail = json.dumps(
-            (state.get("history") or [])[-4:], default=str
-        )
+        history_tail = json.dumps((state.get("history") or [])[-4:], default=str)
         prompt = (
             f"Database Schema:\n{state.get('schema_text', '')}\n\n"
             f"User Question: {state['user_message']}\n\n"
@@ -152,6 +151,7 @@ async def node_generate_sql(state: AgentState) -> Dict[str, Any]:
 # NODE: execute_sql
 # ═══════════════════════════════════════════════════════════
 
+
 async def node_execute_sql(state: AgentState) -> Dict[str, Any]:
     """Execute the generated SQL against asyncpg pool."""
     t0 = time.perf_counter()
@@ -167,9 +167,7 @@ async def node_execute_sql(state: AgentState) -> Dict[str, Any]:
                 "sql_row_count": count,
                 "sql_execution_ms": round(ms, 1),
                 "error_message": "",
-                "steps": (state.get("steps") or []) + [
-                    f"sql:executed:{count}rows"
-                ],
+                "steps": (state.get("steps") or []) + [f"sql:executed:{count}rows"],
             }
         except Exception as exc:
             logfire.error("sql_execution_failed", error=str(exc))
@@ -186,6 +184,7 @@ async def node_execute_sql(state: AgentState) -> Dict[str, Any]:
 # ═══════════════════════════════════════════════════════════
 # NODE: repair_sql
 # ═══════════════════════════════════════════════════════════
+
 
 async def node_repair_sql(state: AgentState) -> Dict[str, Any]:
     """Use PydanticAI repair_agent to fix a broken query (max 1 retry)."""
@@ -223,6 +222,7 @@ async def node_repair_sql(state: AgentState) -> Dict[str, Any]:
 # NODE: format_answer
 # ═══════════════════════════════════════════════════════════
 
+
 async def node_format_answer(state: AgentState) -> Dict[str, Any]:
     """Use PydanticAI formatter_agent to build a human-friendly answer."""
     rows = state.get("sql_rows") or []
@@ -232,7 +232,12 @@ async def node_format_answer(state: AgentState) -> Dict[str, Any]:
         lean_rows = []
         for row in rows[:5]:
             rd = row if isinstance(row, dict) else dict(row)
-            lean_rows.append({k: (str(v)[:200] + "\u2026" if len(str(v)) > 200 else str(v)) for k, v in rd.items()})
+            lean_rows.append(
+                {
+                    k: (str(v)[:200] + "\u2026" if len(str(v)) > 200 else str(v))
+                    for k, v in rd.items()
+                }
+            )
 
         total = state.get("sql_row_count", 0)
         prompt = (
@@ -264,13 +269,12 @@ async def node_format_answer(state: AgentState) -> Dict[str, Any]:
 # NODE: general_response
 # ═══════════════════════════════════════════════════════════
 
+
 async def node_general_response(state: AgentState) -> Dict[str, Any]:
     """Use PydanticAI chat_agent for non-SQL conversations."""
     with logfire.span("node.general_response"):
-        schema_preview = (state.get("schema_text") or "")[:800]
-        history_tail = json.dumps(
-            (state.get("history") or [])[-4:], default=str
-        )
+        schema_preview = (state.get("schema_text") or "")[:400]
+        history_tail = json.dumps((state.get("history") or [])[-2:], default=str)
         prompt = (
             f"Schema overview:\n{schema_preview}\n\n"
             f"Conversation history:\n{history_tail}\n\n"
@@ -289,6 +293,7 @@ async def node_general_response(state: AgentState) -> Dict[str, Any]:
 # ═══════════════════════════════════════════════════════════
 # ROUTING FUNCTIONS
 # ═══════════════════════════════════════════════════════════
+
 
 def route_after_intent(state: AgentState) -> str:
     """Route based on whether we need SQL or just a chat reply."""
@@ -314,6 +319,7 @@ def route_after_repair(state: AgentState) -> str:
 # ═══════════════════════════════════════════════════════════
 # BUILD & COMPILE THE GRAPH
 # ═══════════════════════════════════════════════════════════
+
 
 def build_graph() -> StateGraph:
     """Construct the LangGraph state machine."""

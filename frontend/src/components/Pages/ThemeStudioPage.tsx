@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════ */
 
 import { useState, useEffect } from "react";
-import { Palette, RefreshCcw, Save, Loader2, Check } from "lucide-react";
+import { RefreshCcw, Save, Loader2, Check } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "../../contexts/AuthContext";
 

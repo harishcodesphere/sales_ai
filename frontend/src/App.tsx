@@ -4,6 +4,7 @@
    ═══════════════════════════════════════════════════ */
 
 import { lazy, Suspense } from "react";
+import "./i18n";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
@@ -25,6 +26,7 @@ const DataExplorerPage = lazy(() => import("./components/Pages/DataExplorerPage"
 // User pages
 const MyReports = lazy(() => import("./pages/user/MyReports"));
 const SavedQueries = lazy(() => import("./pages/user/SavedQueries"));
+const FeedbackPage = lazy(() => import("./pages/user/FeedbackPage"));
 
 // Admin/Dev pages
 const UserManagement = lazy(() => import("./pages/admin/UserManagement"));
@@ -32,12 +34,29 @@ const ActiveSessions = lazy(() => import("./pages/admin/ActiveSessions"));
 const LoginHistory = lazy(() => import("./pages/admin/LoginHistory"));
 const SystemHealth = lazy(() => import("./pages/admin/SystemHealth"));
 
-// Dev-only pages
 const FeatureFlags = lazy(() => import("./pages/dev/FeatureFlags"));
 const ApiExplorerPage = lazy(() => import("./components/Pages/ApiExplorerPage"));
 const ThemeStudioPage = lazy(() => import("./components/Pages/ThemeStudioPage"));
 const WidgetBuilderPage = lazy(() => import("./components/Pages/WidgetBuilderPage"));
 const DashboardConfigPage = lazy(() => import("./components/Pages/DashboardConfigPage"));
+const SettingsPage = lazy(() => import("./components/Pages/SettingsPage"));
+
+// New WOW Admin Pages
+const RoleBasedAccess = lazy(() => import("./pages/admin/RoleBasedAccess"));
+const DataSources = lazy(() => import("./pages/admin/DataSources"));
+const ApiKeys = lazy(() => import("./pages/admin/ApiKeys"));
+const UsageAnalytics = lazy(() => import("./pages/admin/UsageAnalytics"));
+const AuditLogs = lazy(() => import("./pages/admin/AuditLogs"));
+const SecurityConsole = lazy(() => import("./pages/admin/SecurityConsole"));
+const ModelTuning = lazy(() => import("./pages/admin/ModelTuning"));
+const PromptLab = lazy(() => import("./pages/admin/PromptLab"));
+const EmbeddingsData = lazy(() => import("./pages/admin/EmbeddingsData"));
+const BillingInvoices = lazy(() => import("./pages/admin/BillingInvoices"));
+const IntegrationHub = lazy(() => import("./pages/admin/IntegrationHub"));
+const NotificationCenter = lazy(() => import("./pages/admin/NotificationCenter"));
+const GlobalSettings = lazy(() => import("./pages/admin/GlobalSettings"));
+const CustomWorkflows = lazy(() => import("./pages/admin/CustomWorkflows"));
+const HomeChatScreen = lazy(() => import("./pages/HomeChatScreen"));
 
 // ── Loading fallback ──────────────────────────────────────
 
@@ -86,9 +105,7 @@ function RootRedirect() {
   const { user, loading } = useAuth();
   if (loading) return <PageLoader />;
   if (!user) return <Navigate to="/" replace />;
-  if (user.role === "Admin") return <Navigate to="/admin/overview" replace />;
-  if (user.role === "Dev") return <Navigate to="/dev/overview" replace />;
-  return <Navigate to="/user/dashboard" replace />;
+  return <Navigate to="/home" replace />;
 }
 
 // ── App ───────────────────────────────────────────────────
@@ -101,16 +118,21 @@ function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
 
-        {/* Redirect /dashboard → role-based */}
+        {/* ── Nova Home (full screen, NO sidebar) ── */}
+        <Route path="/home" element={<RequireAuth><HomeChatScreen /></RequireAuth>} />
+
+        {/* Redirect /dashboard → /home */}
         <Route path="/dashboard" element={<RequireAuth><RootRedirect /></RequireAuth>} />
 
         {/* ── User Dashboard ─────────────────────── */}
         <Route path="/user" element={<RequireRole roles={["User", "Admin", "Dev"]}><AppLayout /></RequireRole>}>
-          <Route index element={<Navigate to="/user/dashboard" replace />} />
+          <Route index element={<Navigate to="/user/overview" replace />} />
           <Route path="dashboard" element={<DashboardOverview />} />
+          <Route path="overview" element={<DashboardOverview />} />
           <Route path="query" element={<QueryStudioPage />} />
           <Route path="reports" element={<MyReports />} />
           <Route path="saved-queries" element={<SavedQueries />} />
+          <Route path="feedback" element={<FeedbackPage />} />
         </Route>
 
         {/* ── Admin Dashboard ────────────────────── */}
@@ -125,6 +147,20 @@ function AppRoutes() {
           <Route path="active-sessions" element={<ActiveSessions />} />
           <Route path="login-history" element={<LoginHistory />} />
           <Route path="system-health" element={<SystemHealth />} />
+          <Route path="rbac" element={<RoleBasedAccess />} />
+          <Route path="data-sources" element={<DataSources />} />
+          <Route path="api-keys" element={<ApiKeys />} />
+          <Route path="analytics" element={<UsageAnalytics />} />
+          <Route path="audit-logs" element={<AuditLogs />} />
+          <Route path="security" element={<SecurityConsole />} />
+          <Route path="model-tuning" element={<ModelTuning />} />
+          <Route path="prompt-lab" element={<PromptLab />} />
+          <Route path="embeddings" element={<EmbeddingsData />} />
+          <Route path="billing" element={<BillingInvoices />} />
+          <Route path="integrations" element={<IntegrationHub />} />
+          <Route path="notifications" element={<NotificationCenter />} />
+          <Route path="global-settings" element={<GlobalSettings />} />
+          <Route path="workflows" element={<CustomWorkflows />} />
         </Route>
 
         {/* ── Dev Dashboard ──────────────────────── */}
@@ -150,7 +186,7 @@ function AppRoutes() {
           <Route path="flags" element={<FeatureFlags />} />
           <Route path="db-console" element={<SQLEditorPage />} />
           <Route path="performance" element={<SystemHealth />} />
-          <Route path="settings" element={<DataExplorerPage />} />
+          <Route path="settings" element={<SettingsPage />} />
         </Route>
 
         {/* Catch-all */}

@@ -218,7 +218,7 @@ export default function DynamicChart({
                             dataKey={pieKey}
                             nameKey={xKey}
                             paddingAngle={2}
-                            label={({ name, percent }: { name: string; percent: number }) =>
+                            label={({ name, percent }: any) =>
                                 `${name} (${(percent * 100).toFixed(0)}%)`
                             }
                             labelLine={{ stroke: "rgba(255,255,255,0.2)" }}

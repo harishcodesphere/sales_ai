@@ -3,7 +3,7 @@
    Cursor movement → robot reacts (via pointer-events: all on iframe)
    ═══════════════════════════════════════════════════ */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const features = [
@@ -316,7 +316,7 @@ export default function LandingPage() {
                     gridTemplateColumns: "repeat(auto-fit, minmax(308px, 1fr))",
                     gap: 18,
                 }}>
-                    {features.map((f, i) => (
+                    {features.map((f) => (
                         <div
                             key={f.title}
                             style={{

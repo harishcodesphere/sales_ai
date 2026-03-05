@@ -5,11 +5,13 @@
 import { useNavigate } from "react-router-dom";
 import {
     LayoutDashboard, Search, Database, FileText, Bookmark,
-    Users, MonitorDot, History, HeartPulse,
-    Layers, FlaskConical, Bot, ScrollText, Globe,
-    Palette, Code2, Settings2, Zap, HardDrive, Activity, Settings, LogOut,
+    Users, MonitorDot, History, HeartPulse, Shield, Key, ShieldAlert,
+    Activity, ClipboardList, BrainCircuit, FlaskConical, Layers,
+    CreditCard, Globe, BellRing, Settings, Workflow, Bot,
+    ScrollText, Palette, Code2, Settings2, Zap, HardDrive, LogOut, MessageSquare,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 
 interface NavItem { path: string; label: string; icon: React.ReactNode }
 interface NavSection { title?: string; items: NavItem[] }
@@ -26,7 +28,8 @@ function getSections(role: string): NavSection[] {
     const analytics: NavSection = {
         title: "Analytics",
         items: [
-            { path: `/${p}/overview` || `/${p}/dashboard`, label: "Dashboard", icon: <LayoutDashboard size={15} /> },
+            { path: "/home", label: "← Nova Home", icon: <Bot size={15} /> },
+            { path: `/${p}/overview`, label: "Dashboard", icon: <LayoutDashboard size={15} /> },
             { path: `/${p}/query`, label: "AI Query Studio", icon: <Search size={15} /> },
             { path: `/${p}/reports`, label: "My Reports", icon: <FileText size={15} /> },
             { path: `/${p}/saved-queries`, label: "Saved Queries", icon: <Bookmark size={15} /> },
@@ -36,12 +39,12 @@ function getSections(role: string): NavSection[] {
 
     // Correct path for user
     if (role === "User") {
-        analytics.items[0].path = "/user/dashboard";
         analytics.items = analytics.items.filter(item => item.label !== "Data Explorer");
+        analytics.items.push({ path: `/${p}/feedback`, label: "Feedback", icon: <MessageSquare size={15} /> });
         return [analytics];
     }
 
-    analytics.items[0].path = `/${p}/overview`;
+    analytics.items[1].path = `/${p}/overview`;
 
     const administration: NavSection = {
         title: "Administration",
@@ -50,10 +53,44 @@ function getSections(role: string): NavSection[] {
             { path: `/${p}/active-sessions`, label: "Active Sessions", icon: <MonitorDot size={15} /> },
             { path: `/${p}/login-history`, label: "Login History", icon: <History size={15} /> },
             { path: `/${p}/system-health`, label: "System Health", icon: <HeartPulse size={15} /> },
+            { path: `/${p}/billing`, label: "Billing & Invoices", icon: <CreditCard size={15} /> },
         ],
     };
 
-    if (role === "Admin") return [analytics, administration];
+    if (role === "Admin") {
+        const security: NavSection = {
+            title: "Security & Policy",
+            items: [
+                { path: `/${p}/rbac`, label: "Role-Based Access", icon: <Shield size={15} /> },
+                { path: `/${p}/api-keys`, label: "API Keys", icon: <Key size={15} /> },
+                { path: `/${p}/audit-logs`, label: "Audit Logs", icon: <ClipboardList size={15} /> },
+                { path: `/${p}/security`, label: "Security Console", icon: <ShieldAlert size={15} /> },
+            ],
+        };
+
+        const aiSettings: NavSection = {
+            title: "AI & Platform",
+            items: [
+                { path: `/${p}/model-tuning`, label: "Model Tuning", icon: <BrainCircuit size={15} /> },
+                { path: `/${p}/prompt-lab`, label: "Prompt Lab", icon: <FlaskConical size={15} /> },
+                { path: `/${p}/embeddings`, label: "Embeddings Data", icon: <Layers size={15} /> },
+                { path: `/${p}/data-sources`, label: "Data Sources", icon: <Database size={15} /> },
+                { path: `/${p}/workflows`, label: "Custom Workflows", icon: <Workflow size={15} /> },
+            ],
+        };
+
+        const sysSettings: NavSection = {
+            title: "Global Config",
+            items: [
+                { path: `/${p}/analytics`, label: "Usage Analytics", icon: <Activity size={15} /> },
+                { path: `/${p}/integrations`, label: "Integrations", icon: <Globe size={15} /> },
+                { path: `/${p}/notifications`, label: "Notifications", icon: <BellRing size={15} /> },
+                { path: `/${p}/global-settings`, label: "Global Settings", icon: <Settings size={15} /> },
+            ],
+        };
+
+        return [analytics, administration, security, aiSettings, sysSettings];
+    }
 
     // Dev
     const devTools: NavSection = {
@@ -100,6 +137,7 @@ interface AppSidebarProps { currentPath: string }
 export default function AppSidebar({ currentPath }: AppSidebarProps) {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     if (!user) return null;
 
@@ -146,7 +184,7 @@ export default function AppSidebar({ currentPath }: AppSidebarProps) {
                     textTransform: "uppercase", letterSpacing: "0.06em",
                 }}>
                     <span style={{ width: 5, height: 5, borderRadius: "50%", background: rc, boxShadow: `0 0 6px ${rc}`, display: "inline-block" }} />
-                    {user.role} Dashboard
+                    {t(user.role + ' Dashboard')}
                 </div>
             </div>
 
@@ -160,7 +198,7 @@ export default function AppSidebar({ currentPath }: AppSidebarProps) {
                                 textTransform: "uppercase", letterSpacing: "0.1em",
                                 padding: "10px 10px 5px",
                             }}>
-                                {section.title}
+                                {t(section.title)}
                             </div>
                         )}
                         {section.items.map(item => {
@@ -173,7 +211,7 @@ export default function AppSidebar({ currentPath }: AppSidebarProps) {
                                     style={{ width: "100%", marginBottom: 1 }}
                                 >
                                     <span style={{ opacity: isActive ? 1 : 0.7 }}>{item.icon}</span>
-                                    <span style={{ fontSize: "0.8rem" }}>{item.label}</span>
+                                    <span style={{ fontSize: "0.8rem" }}>{t(item.label)}</span>
                                 </button>
                             );
                         })}

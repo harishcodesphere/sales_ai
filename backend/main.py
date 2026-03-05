@@ -68,6 +68,7 @@ from agent.langgraph_workflow import set_db_functions, compile_graph
 from auth import init_auth_tables
 from routers.auth_router import router as auth_router
 from routers.admin_router import router as admin_router
+from routers.home_router import router as home_router
 
 # ── Logging ───────────────────────────────────────────────
 logging.basicConfig(level=logging.INFO)
@@ -119,7 +120,7 @@ async def lifespan(app: FastAPI):
         logger.warning("⚠️  Schema pre-cache failed: %s", exc)
 
     # Instrument FastAPI with Logfire
-    logfire.instrument_fastapi(app)
+    # logfire.instrument_fastapi(app)
 
     yield
 
@@ -137,7 +138,9 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:5173").split(","),
+    allow_origins=os.getenv(
+        "CORS_ORIGINS", "http://localhost:3000,http://localhost:3001,http://localhost:3002,http://localhost:5173"
+    ).split(","),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -146,11 +149,13 @@ app.add_middleware(
 # ── Register Routers ──────────────────────────────────────
 app.include_router(auth_router)
 app.include_router(admin_router)
+app.include_router(home_router)
 
 
 # ═══════════════════════════════════════════════════════════
 # POST /api/chat
 # ═══════════════════════════════════════════════════════════
+
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def api_chat(req: ChatRequest):
@@ -210,6 +215,7 @@ async def api_chat(req: ChatRequest):
 # POST /api/sql/execute
 # ═══════════════════════════════════════════════════════════
 
+
 @app.post("/api/sql/execute", response_model=SQLExecuteResponse)
 async def api_sql_execute(req: SQLExecuteRequest):
     """Direct SQL execution (bypasses AI pipeline)."""
@@ -220,8 +226,11 @@ async def api_sql_execute(req: SQLExecuteRequest):
             ms = (time.perf_counter() - t0) * 1000
             viz = req.visualization_hint or _auto_viz(columns, count)
             return SQLExecuteResponse(
-                rows=rows, columns=columns, row_count=count,
-                execution_ms=round(ms, 1), suggested_viz=viz,
+                rows=rows,
+                columns=columns,
+                row_count=count,
+                execution_ms=round(ms, 1),
+                suggested_viz=viz,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
@@ -238,8 +247,7 @@ def _auto_viz(columns: List[str], count: int) -> str:
         return "metric"
     col_lower = [c.lower() for c in columns]
     has_date = any(
-        kw in c for c in col_lower
-        for kw in ("date", "dat", "month", "year", "period")
+        kw in c for c in col_lower for kw in ("date", "dat", "month", "year", "period")
     )
     if has_date and count > 3:
         return "line"
@@ -253,6 +261,7 @@ def _auto_viz(columns: List[str], count: int) -> str:
 # ═══════════════════════════════════════════════════════════
 # GET /api/schema
 # ═══════════════════════════════════════════════════════════
+
 
 @app.get("/api/schema", response_model=SchemaResponse)
 async def api_schema():
@@ -278,13 +287,16 @@ async def api_schema():
 # GET /api/schema/tables/{name}
 # ═══════════════════════════════════════════════════════════
 
+
 @app.get("/api/schema/tables/{table_name}", response_model=TableDetailResponse)
 async def api_table_detail(table_name: str):
     """Column metadata + sample rows for a single table."""
     with logfire.span("api.table_detail", table=table_name):
         cols_raw = await get_table_columns(table_name)
         if not cols_raw:
-            raise HTTPException(status_code=404, detail=f"Table '{table_name}' not found")
+            raise HTTPException(
+                status_code=404, detail=f"Table '{table_name}' not found"
+            )
 
         columns = [
             ColumnInfo(
@@ -321,6 +333,7 @@ async def api_table_detail(table_name: str):
 # GET /api/schema/tables/{name}/sample
 # ═══════════════════════════════════════════════════════════
 
+
 @app.get("/api/schema/tables/{table_name}/sample")
 async def api_table_sample(table_name: str):
     """Return 10 sample rows from any table."""
@@ -335,6 +348,7 @@ async def api_table_sample(table_name: str):
 # ═══════════════════════════════════════════════════════════
 # GET /api/dashboard/overview
 # ═══════════════════════════════════════════════════════════
+
 
 @app.get("/api/dashboard/overview", response_model=OverviewResponse)
 async def api_dashboard_overview():
@@ -351,6 +365,7 @@ async def api_dashboard_overview():
 # ═══════════════════════════════════════════════════════════
 # GET /api/suggestions
 # ═══════════════════════════════════════════════════════════
+
 
 @app.get("/api/suggestions", response_model=SuggestionResponse)
 async def api_suggestions():
@@ -393,10 +408,12 @@ async def api_suggestions():
 # GET /health
 # ═══════════════════════════════════════════════════════════
 
+
 @app.get("/health", response_model=HealthResponse)
 async def health():
     """Health check endpoint."""
     import database
+
     hc = await check_health()
     return HealthResponse(
         status="healthy" if hc["db_connected"] else "degraded",

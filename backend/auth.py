@@ -28,6 +28,7 @@ JWT_EXPIRE_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", "8"))
 
 # ── Password Hashing ──────────────────────────────────────
 
+
 def hash_password(plain: str) -> str:
     """Hash a plain-text password with bcrypt."""
     salt = bcrypt.gensalt(rounds=12)
@@ -43,6 +44,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 # ── JWT Tokens ────────────────────────────────────────────
+
 
 def create_access_token(payload: Dict[str, Any]) -> str:
     """Create a signed JWT token with expiry."""
@@ -70,6 +72,7 @@ def decode_token(token: str) -> Dict[str, Any]:
 
 # ── Token Extraction from Header ─────────────────────────
 
+
 def get_token_from_header(authorization: str = Header(default="")) -> Optional[str]:
     """Extract Bearer token from Authorization header."""
     if authorization.startswith("Bearer "):
@@ -90,6 +93,7 @@ def require_auth(authorization: str = Header(default="")) -> Dict[str, Any]:
 
 def require_role(*allowed_roles: str):
     """Return a FastAPI dependency that requires one of the specified roles."""
+
     def dependency(payload: Dict[str, Any] = require_auth) -> Dict[str, Any]:
         role = payload.get("role", "")
         if role not in allowed_roles:
@@ -98,10 +102,12 @@ def require_role(*allowed_roles: str):
                 detail=f"Access denied. Required role: {', '.join(allowed_roles)}. Your role: {role}",
             )
         return payload
+
     return dependency
 
 
 # ── Database Auth Operations ──────────────────────────────
+
 
 async def get_user_with_role(pool, username: str) -> Optional[Dict[str, Any]]:
     """
@@ -147,7 +153,12 @@ async def record_login(
         VALUES ($1, $2, $3, $4, $5, $6, 'active', NOW())
         RETURNING id
         """,
-        user_id, username, role, ip_address, user_agent, session_id,
+        user_id,
+        username,
+        role,
+        ip_address,
+        user_agent,
+        session_id,
     )
     return row["id"]
 
@@ -257,7 +268,11 @@ async def init_auth_tables(pool) -> None:
                 VALUES ($1, $2, $3, $4, $5, TRUE)
                 ON CONFLICT (id) DO NOTHING
                 """,
-                uid, fname, lname, uname, hashed,
+                uid,
+                fname,
+                lname,
+                uname,
+                hashed,
             )
             # Get role id
             role_id = await pool.fetchval(
@@ -269,7 +284,8 @@ async def init_auth_tables(pool) -> None:
                     INSERT INTO sap_sap."User_Role_Map" (user_id, role_id)
                     VALUES ($1, $2) ON CONFLICT DO NOTHING
                     """,
-                    uid, role_id,
+                    uid,
+                    role_id,
                 )
             logger.info(f"✅ Seeded user: {uname} ({role_name})")
         else:
@@ -304,12 +320,14 @@ async def init_auth_tables(pool) -> None:
         # Check if Users table has any records before resetting sequence
         max_id = await pool.fetchval('SELECT MAX(id) FROM sap_sap."Users"')
         if max_id:
-            await pool.execute(f'SELECT setval(\'sap_sap."Users_id_seq"\', {max_id})')
-        
+            await pool.execute(f"SELECT setval('sap_sap.\"Users_id_seq\"', {max_id})")
+
         max_role_id = await pool.fetchval('SELECT MAX(id) FROM sap_sap."Roles"')
         if max_role_id:
-            await pool.execute(f'SELECT setval(\'sap_sap."Roles_id_seq"\', {max_role_id})')
-            
+            await pool.execute(
+                f"SELECT setval('sap_sap.\"Roles_id_seq\"', {max_role_id})"
+            )
+
         logger.info("✅ Sequences reset successfully")
     except Exception as e:
         logger.warning(f"⚠️ Sequence reset skipped/failed (this is usually fine): {e}")

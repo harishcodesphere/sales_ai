@@ -6,7 +6,7 @@ import { useState } from "react";
 import { FileText, TrendingUp, Download, Eye, Clock, Star, StarOff } from "lucide-react";
 import {
     BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
-    XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+    Tooltip, ResponsiveContainer,
 } from "recharts";
 
 interface Report {

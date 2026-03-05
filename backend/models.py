@@ -8,13 +8,14 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
-
 # ═══════════════════════════════════════════════════════════
 # REQUEST MODELS
 # ═══════════════════════════════════════════════════════════
 
+
 class ChatRequest(BaseModel):
     """POST /api/chat body."""
+
     message: str = Field(..., min_length=1, max_length=4000)
     conversation_id: Optional[str] = None
     history: Optional[List[Dict[str, Any]]] = Field(default_factory=list)
@@ -22,6 +23,7 @@ class ChatRequest(BaseModel):
 
 class SQLExecuteRequest(BaseModel):
     """POST /api/sql/execute body."""
+
     sql: str = Field(..., min_length=1)
     visualization_hint: Optional[str] = None
 
@@ -30,8 +32,10 @@ class SQLExecuteRequest(BaseModel):
 # RESPONSE MODELS
 # ═══════════════════════════════════════════════════════════
 
+
 class ChatResponse(BaseModel):
     """Full response from the agent pipeline."""
+
     conversation_id: str
     intent: str
     needs_sql: bool
@@ -70,6 +74,7 @@ class ChatResponse(BaseModel):
 
 class SQLExecuteResponse(BaseModel):
     """Direct SQL execution result."""
+
     rows: List[Dict[str, Any]]
     columns: List[str]
     row_count: int
@@ -80,6 +85,7 @@ class SQLExecuteResponse(BaseModel):
 
 class TableInfo(BaseModel):
     """Single table metadata."""
+
     table_name: str
     row_count: int = 0
     size_bytes: int = 0
@@ -87,6 +93,7 @@ class TableInfo(BaseModel):
 
 class ColumnInfo(BaseModel):
     """Single column metadata."""
+
     column_name: str
     data_type: str
     character_maximum_length: Optional[int] = None
@@ -98,6 +105,7 @@ class ColumnInfo(BaseModel):
 
 class SchemaResponse(BaseModel):
     """GET /api/schema response."""
+
     schema_name: str
     table_count: int
     tables: List[TableInfo]
@@ -105,6 +113,7 @@ class SchemaResponse(BaseModel):
 
 class TableDetailResponse(BaseModel):
     """GET /api/schema/tables/{name} detail."""
+
     table_name: str
     columns: List[ColumnInfo]
     sample_rows: List[Dict[str, Any]]
@@ -114,6 +123,7 @@ class TableDetailResponse(BaseModel):
 
 class OverviewResponse(BaseModel):
     """GET /api/dashboard/overview response."""
+
     table_count: int
     total_rows: int
     database_size: str
@@ -124,11 +134,13 @@ class OverviewResponse(BaseModel):
 
 class SuggestionResponse(BaseModel):
     """GET /api/suggestions response."""
+
     suggestions: List[str]
 
 
 class HealthResponse(BaseModel):
     """GET /health response."""
+
     status: str
     db_connected: bool
     schema_loaded: bool

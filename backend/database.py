@@ -78,6 +78,7 @@ def get_pool() -> asyncpg.Pool:
 # SCHEMA INTROSPECTION
 # ═══════════════════════════════════════════════════════════
 
+
 async def get_schema_as_text() -> str:
     """
     Auto-introspect ALL tables + columns from information_schema
@@ -256,11 +257,14 @@ async def execute_query(
             for k, v in dict(r).items():
                 # Make every value JSON-serializable
                 if isinstance(v, (bytes, bytearray, memoryview)):
-                    row_dict[k] = v.hex() if isinstance(v, (bytes, bytearray)) else bytes(v).hex()
+                    row_dict[k] = (
+                        v.hex() if isinstance(v, (bytes, bytearray)) else bytes(v).hex()
+                    )
                 else:
                     row_dict[k] = v
                 try:
                     import json as _json
+
                     _json.dumps(row_dict[k])
                 except (TypeError, ValueError):
                     row_dict[k] = str(v)
@@ -273,6 +277,7 @@ async def execute_query(
 # ═══════════════════════════════════════════════════════════
 # DASHBOARD OVERVIEW STATS
 # ═══════════════════════════════════════════════════════════
+
 
 async def get_overview_stats() -> Dict[str, Any]:
     """Aggregate stats for the Overview dashboard page."""

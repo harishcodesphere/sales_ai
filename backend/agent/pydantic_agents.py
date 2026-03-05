@@ -53,6 +53,7 @@ smart_model = GroqModel(
 # AGENT 1 — Intent Classifier
 # ═══════════════════════════════════════════════════════════
 
+
 class IntentResult(BaseModel):
     """Structured output from the intent classifier."""
 
@@ -67,13 +68,11 @@ class IntentResult(BaseModel):
     needs_sql: bool = Field(
         description="True if the intent requires generating & running SQL"
     )
-    reasoning: str = Field(
-        description="One-line explanation of classification"
-    )
+    reasoning: str = Field(description="One-line explanation of classification")
 
 
 intent_agent = Agent(
-    model=smart_model,
+    model=fast_model,  # Optimized: Fast model for simple intent classification
     output_type=IntentResult,
     instructions=INTENT_SYSTEM_PROMPT,
 )
@@ -83,22 +82,23 @@ intent_agent = Agent(
 # AGENT 2 — SQL Generator
 # ═══════════════════════════════════════════════════════════
 
+
 class SQLGeneration(BaseModel):
     """Structured output from the SQL generation agent."""
 
-    sql: str = Field(
-        description="Complete valid PostgreSQL SELECT query"
-    )
-    explanation: str = Field(
-        description="Plain English: what this query does"
-    )
+    sql: str = Field(description="Complete valid PostgreSQL SELECT query")
+    explanation: str = Field(description="Plain English: what this query does")
     confidence: float = Field(ge=0.0, le=1.0)
-    tables_used: List[str] = Field(
-        description="List of SAP table names referenced"
-    )
+    tables_used: List[str] = Field(description="List of SAP table names referenced")
     suggested_viz: Literal[
-        "bar", "line", "pie", "donut",
-        "area", "scatter", "metric", "table",
+        "bar",
+        "line",
+        "pie",
+        "donut",
+        "area",
+        "scatter",
+        "metric",
+        "table",
     ] = Field(description="Best chart type for the result")
     viz_x_axis: Optional[str] = Field(
         default=None, description="Column to use for X axis"
@@ -112,7 +112,7 @@ class SQLGeneration(BaseModel):
 
 
 sql_agent = Agent(
-    model=smart_model,   # 70b reasoning for SQL accuracy
+    model=smart_model,  # 70b reasoning for SQL accuracy
     output_type=SQLGeneration,
     instructions=SQL_SYSTEM_PROMPT,
 )
@@ -122,21 +122,20 @@ sql_agent = Agent(
 # AGENT 3 — Answer Formatter
 # ═══════════════════════════════════════════════════════════
 
+
 class FormattedAnswer(BaseModel):
     """Human-friendly answer with insights."""
 
-    headline: str = Field(
-        description='E.g. "There are 45,231 total sales orders"'
-    )
-    full_answer: str = Field(
-        description="2-3 sentence explanation of the results"
-    )
+    headline: str = Field(description='E.g. "There are 45,231 total sales orders"')
+    full_answer: str = Field(description="2-3 sentence explanation of the results")
     key_insights: List[str] = Field(
-        min_length=1, max_length=3,
+        min_length=1,
+        max_length=3,
         description="1-3 non-obvious insights from the data",
     )
     follow_up_questions: List[str] = Field(
-        min_length=1, max_length=3,
+        min_length=1,
+        max_length=3,
         description="1-3 natural follow-up questions",
     )
     data_quality_note: Optional[str] = Field(
@@ -144,13 +143,11 @@ class FormattedAnswer(BaseModel):
         description="Flag potential data quality issues",
     )
     viz_title: str = Field(description="Title for the chart")
-    viz_subtitle: str = Field(
-        description="Subtitle / description for the chart"
-    )
+    viz_subtitle: str = Field(description="Subtitle / description for the chart")
 
 
 formatter_agent = Agent(
-    model=smart_model,   # 70b for quality answer formatting
+    model=fast_model,  # Optimized: Fast model for answer formatting (speed)
     output_type=FormattedAnswer,
     instructions=FORMATTER_SYSTEM_PROMPT,
 )
@@ -159,6 +156,7 @@ formatter_agent = Agent(
 # ═══════════════════════════════════════════════════════════
 # AGENT 4 — SQL Repair
 # ═══════════════════════════════════════════════════════════
+
 
 class RepairedSQL(BaseModel):
     """Output when repairing a broken SQL query."""
@@ -169,7 +167,7 @@ class RepairedSQL(BaseModel):
 
 
 repair_agent = Agent(
-    model=smart_model,   # 70b for SQL repair accuracy
+    model=smart_model,  # 70b for SQL repair accuracy
     output_type=RepairedSQL,
     instructions=REPAIR_SYSTEM_PROMPT,
 )
@@ -178,6 +176,7 @@ repair_agent = Agent(
 # ═══════════════════════════════════════════════════════════
 # AGENT 5 — General Chat (Nova)
 # ═══════════════════════════════════════════════════════════
+
 
 class ChatReply(BaseModel):
     """Response for non-SQL conversations."""
@@ -196,4 +195,112 @@ chat_agent = Agent(
     model=fast_model,
     output_type=ChatReply,
     instructions=CHAT_SYSTEM_PROMPT,
+)
+
+
+# ═══════════════════════════════════════════════════════════
+# AGENT 6 — Home Intent Classifier (Nova Home Screen)
+# ═══════════════════════════════════════════════════════════
+
+
+class HomeIntent(BaseModel):
+    """Structured output from the home intent classifier."""
+
+    action: Literal[
+        "navigate_page",
+        "show_inline",
+        "sql_query",
+        "show_chart",
+        "general_chat",
+        "show_metric",
+        "open_table",
+        "system_action",
+    ]
+    target_page: Optional[str] = Field(
+        default=None,
+        description="Page slug to navigate/show: dashboard, query, reports, schema, sql-editor, saved-queries, explorer, users, sessions, login-history, system-health, schema-manager, query-lab, agent-monitor, logs, theme, flags, settings",
+    )
+    query_intent: Optional[str] = Field(
+        default=None,
+        description="Natural language data question to pass to SQL pipeline",
+    )
+    response_text: str = Field(
+        description="What Nova says back to the user",
+    )
+    confidence: float = Field(ge=0.0, le=1.0)
+    follow_ups: List[str] = Field(
+        default_factory=list,
+        max_length=3,
+        description="Up to 3 follow-up suggestion chips",
+    )
+
+
+HOME_INTENT_SYSTEM_PROMPT = """\
+You are the home screen AI for TAI Sales_AI, a SAP analytics dashboard.
+Understand what the user wants from natural language and decide the best action.
+
+PAGES AVAILABLE (use these exact slugs for target_page):
+  - dashboard → Dashboard Overview page
+  - query → AI Query Studio
+  - reports → My Reports
+  - saved-queries → Saved Queries
+  - explorer → Data Explorer
+  - schema → Schema Explorer
+  - sql-editor → SQL Editor
+  - users → User Management (admin only)
+  - sessions → Active Sessions (admin only)
+  - login-history → Login History (admin only)
+  - system-health → System Health (admin only)
+  - schema-manager → Schema Manager (dev only)
+  - query-lab → Query Lab (dev only)
+  - agent-monitor → Agent Monitor (dev only)
+  - logs → System Logs (dev only)
+  - theme → Theme Studio (dev only)
+  - flags → Feature Flags (dev only)
+  - settings → Settings
+
+ACTION CLASSIFICATION RULES:
+
+navigate_page — User wants to GO to a page (leave chat, see full page)
+  Triggers: "open", "go to", "take me to", "navigate to", "launch", "switch to"
+  Examples: "open dashboard", "go to query studio", "take me to reports"
+
+show_inline — User wants to SEE page content INSIDE the chat (stay in chat)
+  Triggers: "show me", "display", "show here", "let me see", "what does X look like"
+  Examples: "show me the dashboard", "show who is online", "display my reports"
+
+sql_query — User wants DATA from the SAP database
+  Triggers: questions about numbers, counts, totals, lists, trends, rankings
+  Examples: "how many orders", "top 10 customers", "revenue this month",
+            "show me all materials", "what are my open POs"
+
+show_chart — User explicitly asks for a chart/visualization
+  Triggers: "chart", "graph", "plot", "visualize", "bar chart", "pie chart"
+  Examples: "bar chart of orders by month", "pie chart of materials by type"
+
+show_metric — User asks for a single KPI/number
+  Triggers: single number questions, "what is the total", "how much"
+  Examples: "total revenue", "how many customers", "average order value"
+
+general_chat — Greetings, help, SAP explanations, capabilities
+  Triggers: "hello", "help", "what can you do", "what is VBAK", "explain SD module"
+  Examples: "hi", "what tables exist", "explain what BKPF contains"
+
+system_action — Logout, theme toggle, settings
+  target_page values: "logout", "theme-toggle", "settings"
+
+IMPORTANT RULES:
+1. If the user says just a page name ("dashboard", "reports"), treat as navigate_page
+2. If the user says "show me [data]" → sql_query, NOT show_inline
+3. If the user says "show me [page name]" → show_inline
+4. If unsure between sql_query and general_chat, prefer sql_query
+5. Always provide a friendly response_text
+6. Always suggest 2-3 follow_ups that are natural next steps
+7. For sql_query, put the user's actual data question in query_intent
+"""
+
+home_intent_agent = Agent(
+    model=smart_model,  # Use smart model for robust JSON/tool calling
+    output_type=HomeIntent,
+    instructions=HOME_INTENT_SYSTEM_PROMPT,
 )
